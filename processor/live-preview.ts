@@ -49,104 +49,106 @@ export const renderResultField = StateField.define<DecorationSet>({
 });
 
 export function inlinePlugin(plugin: Tools5eTagLinkPlugin) {
-    return ViewPlugin.fromClass(
-        class {
-            async update(update: ViewUpdate) {
-                if (!update.state.field(editorLivePreviewField)) {
-                    setTimeout(() => {
-                        update.view.dispatch({
-                            effects: RenderResultEffects.of(Decoration.none)
-                        })
-                    }, 20);
-                    return;
-                }
+    const typeRegex = /.*?_?inline-code_?.*/;
+    const tagRegex = /^\{.*\}$/;
+    let throttleTimeout: number | null = null;
 
-                if (
-                    update.docChanged ||
-                    update.viewportChanged ||
-                    update.selectionSet
-                ) {
-
-                    const currentFile = plugin.app.workspace.getActiveFile();
-                    if (!currentFile) return;
-
-                    const typeRegex = new RegExp(".*?_?inline-code_?.*");
-                    const regex = new RegExp("^\{.*\}$");
-                    const nodesInRange = new Set<{ node: SyntaxNode, text: string }>();
-                    update.view.visibleRanges.forEach(({ from, to }) => {
-                        syntaxTree(update.view.state).iterate(({
-                            from,
-                            to,
-                            enter: ({ node }) => {
-                                const type = node.type;
-                                if (type.name.includes("formatting")) return;
-                                if (!typeRegex.test(type.name)) return;
-                                const text = update.view.state.doc.sliceString(node.from, node.to);
-
-                                if (!regex.test(text)) return;
-                                nodesInRange.add({ node, text });
-                            }
-                        }))
-                    });
-
-                    const selection = update.view.state.selection;
-                    const widgets = await Promise.all(Array.from(nodesInRange).map(async ({ node, text }) => {
-                        const widgetsInNode: Range<Decoration>[] = [];
-                        const links = await plugin.processor.getLinks(text);
-
-                        for (const link of links) {
-                            const start = node.from;
-                            let end = node.to;
-                            widgetsInNode.push(Decoration.mark({ attributes: { style: "font-weight: 700; font-style: italic;" } }).range(start, end));
-
-                            const overlaps = selectionAndRangeOverlap(selection, start, end);
-                            if (overlaps) {
-                                // widgetsInNode.push(Decoration.mark({ attributes: { style: "background-color: yellow;" } }).range(start -1 , end + 1));
-                                continue;
-                            }
-
-                            const tagWidget = new TagWidget(link.spanTag);
-                            if (link.anchor) end = end - 1;
-                            widgetsInNode.push(Decoration.replace({ widget: tagWidget, }).range(start, end));
-
-                            if (link.anchor) {
-                                const anchorWidget = new AnchorWidget(link.anchor);
-                                widgetsInNode.push(Decoration.replace({ widget: anchorWidget, }).range(end, end + 1));
-                            }
-                        }
-                        return widgetsInNode;
-                    }));
-
-                    const decorations = Decoration.set(flatten(widgets), true);
-                    update.view.dispatch({
-                        effects: RenderResultEffects.of(decorations)
-                    })
-                }
+    return ViewPlugin.fromClass(class {
+        async update(update: ViewUpdate) {
+            if (!update.state.field(editorLivePreviewField)) {
+                setTimeout(() => update.view.dispatch({ effects: RenderResultEffects.of(Decoration.none) }), 20);
+                return;
             }
-        },
-    );
-}
 
+            if (!update.docChanged && !update.viewportChanged && !update.selectionSet) return;
+
+            // Throttle per ridurre ricalcoli frequenti
+            if (throttleTimeout) clearTimeout(throttleTimeout);
+            throttleTimeout = window.setTimeout(async () => {
+                const currentFile = plugin.app.workspace.getActiveFile();
+                if (!currentFile) return;
+
+                const selection = update.view.state.selection;
+                const localCache = new Map<string, any>();  // Cache dei link per testo
+
+                const nodesInRange = new Set<{ node: SyntaxNode, text: string }>();
+
+                // Iterazione solo nodi visibili nella viewport
+                update.view.visibleRanges.forEach(({ from, to }) => {
+                    syntaxTree(update.view.state).iterate({
+                        from, to,
+                        enter: ({ node }) => {
+                            if (node.type.name.includes("formatting")) return;
+                            if (!typeRegex.test(node.type.name)) return;
+                            const text = update.view.state.doc.sliceString(node.from, node.to);
+                            if (!tagRegex.test(text)) return;
+                            nodesInRange.add({ node, text });
+                        }
+                    });
+                });
+
+                const widgetsNested = await Promise.all(Array.from(nodesInRange).map(async ({ node, text }) => {
+                    const widgetsInNode: Range<Decoration>[] = [];
+
+                    let links = localCache.get(text);
+                    if (!links) {
+                        links = await plugin.processor.getLinks(text);
+                        localCache.set(text, links);
+                    }
+
+                    for (const link of links) {
+                        let start = node.from;
+                        let end = node.to;
+
+                        // Stile bold/italic sul testo
+                        widgetsInNode.push(
+                            Decoration.mark({ attributes: { style: "font-weight:700;font-style:italic;" } }).range(start, end)
+                        );
+
+                        if (selectionAndRangeOverlap(selection, start, end)) continue;
+
+                        // Widget tag
+                        const tagWidget = new TagWidget(link.spanTag);
+                        if (link.anchor) end = end - 1;
+                        widgetsInNode.push(Decoration.replace({ widget: tagWidget }).range(start, end));
+
+                        // Widget anchor subito dopo il tag
+                        if (link.anchor) {
+                            const anchorWidget = new AnchorWidget(link.anchor);
+                            widgetsInNode.push(
+                                Decoration.replace({ widget: anchorWidget }).range(end, end + 1)
+                            );
+                        }
+                    }
+
+                    return widgetsInNode;
+                }));
+
+                const decorations = Decoration.set(widgetsNested.flat(), true);
+                update.view.dispatch({
+                    effects: RenderResultEffects.of(decorations)
+                });
+            }, 50);
+        }
+    });
+}
 
 
 export class TagWidget extends WidgetType {
     readonly hash: string;
 
-    constructor(
-        private readonly spanTag: HTMLElement,
-    ) {
+    constructor(private readonly spanTag: HTMLElement) {
         super();
         this.hash = createHash('sha256').update(this.spanTag.outerHTML).digest('base64');
     }
 
     eq(other: WidgetType) {
-        if (!(other instanceof AnchorWidget)) return false;
-        return this.hash === other.hash;
+        return other instanceof TagWidget && this.hash === other.hash;
     }
 
     toDOM(view: EditorView): HTMLElement {
-        const span = createSpan()
-        span.innerHTML = `${this.spanTag.outerHTML}`;
+        const span = createSpan();
+        span.innerHTML = this.spanTag.outerHTML;
         return span;
     }
 
@@ -154,6 +156,7 @@ export class TagWidget extends WidgetType {
         return false;
     }
 }
+
 
 export class AnchorWidget extends WidgetType {
     readonly hash: string;
