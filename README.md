@@ -1,96 +1,62 @@
-# Obsidian Sample Plugin
+# 5eTools Tag Link 1.0.0
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+Plugin desktop per Obsidian. Usa il renderer di 5etools per tag, schede, anteprime e tiri. Per navigare dentro Obsidian attiva il plugin principale Web viewer. Non occorre Open Gate.
 
-This project uses Typescript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in Typescript Definition format, which contains TSDoc comments describing what it does.
+## Installazione
 
-**Note:** The Obsidian API is still in early alpha and is subject to change at any time!
+Estrai la cartella `5etools-tag-link` dello ZIP in `<vault>/.obsidian/plugins/`. In alternativa copia `manifest.json`, `main.js` e `styles.css` nella cartella del plugin. Per aggiornare conserva `data.json`. Attiva il plugin nelle impostazioni della community.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open Sample Modal" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+L'indirizzo predefinito è `http://127.0.0.1:8768/5etools/`. Puoi usare un'altra istanza, ad esempio `https://5e.tools/`. Dopo aver modificato URL o tag ignorati riattiva il plugin. Usa solo istanze fidate. Il plugin esegue nella pagina configurata il codice per integrare i pulsanti di inserimento e il registro dei tiri. Le precedenti impostazioni `tools5eUrl`, `ignoredTags` e `link` vengono lette. La modalità `opengate` passa a Web viewer.
 
-## First time developing plugins?
+## Scrivere una nota
 
-Quick starting guide for new plugin devs:
+In Live Preview e in lettura funzionano sia `{@creature Goblin|MM}` sia la forma legacy racchiusa tra backtick. Porta il cursore sul tag per modificarlo. Per i separatori nelle tabelle Markdown usa `\|`. Per una o più schede inserisci un tag per riga.
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
-
-## Releasing new releases
-
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
-
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
-
-## Adding your plugin to the community plugin list
-
-- Check https://github.com/obsidianmd/obsidian-releases/blob/master/plugin-review.md
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
-
-## How to use
-
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
-
-## Manually installing the plugin
-
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
-
-## Improve code quality with eslint (optional)
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- To use eslint with this project, make sure to install eslint from terminal:
-  - `npm install -g eslint`
-- To use eslint to analyze this project use this command:
-  - `eslint main.ts`
-  - eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder:
-  - `eslint .\src\`
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+````markdown
+```5etools
+{@creature Goblin|MM}
+{@spell Fireball|PHB}
 ```
+````
 
-If you have multiple URLs, you can also do:
+Scrivi `{@cre` per scegliere il tipo di tag e `{@creature gob` per cercare un'entità. Il comando **Search 5etools** cerca anche senza conoscere il tipo. Puoi privilegiare un'edizione o singole fonti e includere alias e homebrew. Passa il mouse sui risultati per le anteprime. I comandi **Validate current note** e **Validate all vault tags** elencano possibili problemi senza modificare i file. Seleziona un risultato per raggiungerlo. Il controllo segnala tag sconosciuti o incompleti, riferimenti assenti, fonti ed edizioni ambigue e alcuni parametri errati. Un indice incompleto può dare falsi positivi.
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
-```
+## Anteprime e inserimento
 
-## API Documentation
+Il clic apre il riferimento nel Web viewer della sidebar destra. Il plugin riusa la scheda del sito. La modalità esterna e l'assenza del plugin principale consentono di aprire il link nel browser.
 
-See https://github.com/obsidianmd/obsidian-api
+| Azione | Risultato |
+| --- | --- |
+| Passaggio del mouse | Scheda interattiva, anche su riferimenti annidati |
+| Maiusc durante l'ingresso | Fissa la scheda |
+| Ctrl o Cmd durante l'ingresso | Descrizione se disponibile |
+| Trascinamento in alto o in basso | Sposta o ridimensiona |
+| Doppio clic sulla barra | Comprimi o ripristina |
+| Esc | Chiudi la scheda in primo piano |
+| Ctrl o Cmd sul pulsante di chiusura | Chiudi tutte le anteprime |
+
+Abilita **Restore pinned previews** per ritrovare le schede fissate al riavvio. I controlli disponibili dipendono dall'entità. Comprendono token, immagini ingrandibili, descrizione, grado di sfida e livelli delle evocazioni.
+
+Apri una nota in modifica e posiziona il cursore. Nelle anteprime e nelle intestazioni compatibili del sito usa le icone etichetta ed elenco per inserire il tag o il blocco nella nota modificabile più recente. Una selezione viene conservata. Ctrl o Cmd copia, Maiusc chiede un testo alternativo, Alt permette di scegliere un'altra nota. Lo scaling riconosciuto è incluso, ad esempio `{@creature Goblin|MM||scaled=2}`.
+
+## Dice Roller
+
+Il pannello **Open Dice Roller** usa il motore 5etools incluso. Puoi trascinarlo sotto Web viewer. Il sito continua a calcolare i propri tiri. Il plugin nasconde la finestra standard e copia nel pannello il risultato già calcolato. I tiri dalle note e dalle schede locali funzionano anche offline. Il pulsante ↻ esegue un nuovo tiro quando è disponibile la formula. **VS** confronta due formule, per esempio `1d20+3 vs 1d20+2`.
+
+Usa + per creare una sessione associata alla nota corrente, il nome della sessione per cambiarla e **Clear** per svuotarla. Cronologia e macro del pannello vengono salvate in `data.json`. Puoi limitare o disattivare il salvataggio dei nuovi tiri. Le macro del sito rimangono separate. I tiri silenziosi e le interfacce che non scrivono nel registro standard non vengono intercettati. Un pannello esplicito del DM Screen rimane visibile.
+
+## Dati e limiti
+
+- Il registro del [renderer 2.37.0](https://github.com/5etools-mirror-3/5etools-src/tree/8c026b807fac21862a309379a0c3228a0683198b) comprende 120 tag @ e il riferimento #itemEntry. Il test di copertura verifica la resa di un esempio per ogni voce. #itemEntry mostra un'etichetta. Funzioni che richiedono il contesto completo di un libro, script, loader di dati o interazioni specifiche del sito possono produrre solo testo o un collegamento. I tag sconosciuti restano modificabili.
+- Gli iframe delle schede usano CSS e font WOFF2 originali. I contenuti vengono filtrati, gli eventi del sito sostituiti e le finestre adattate all'area disponibile. I tag in linea seguono il tema di Obsidian con opzioni per font, icone e fonti. Versioni diverse del sito possono avere grafica diversa. **Prefer live site cards** usa direttamente la versione del sito.
+- La ricerca usa gli indici del sito configurato. La scoperta automatica legge `homebrew/index.json` e i relativi file. Puoi aggiungere URL JSON espliciti. **Refresh sources and index** aggiorna le fonti e invalida i dati in memoria. Le modifiche diventano visibili alla successiva apertura delle schede.
+- IndexedDB conserva nel profilo locale i file scaricati per il vault. La modalità offline usa solo dati già memorizzati per catalogo e schede. L'indice da solo non contiene tutte le schede. I collegamenti espliciti continuano ad aprirsi. Scaling, immagini, descrizioni e schede che richiedono elaborazioni speciali, come alcuni template _copy, possono richiedere il sito attivo e Web viewer. Le fonti aggiuntive locali non sono installate automaticamente nel sito.
+- Il plugin dipende dalle API interne del Web viewer e dalla struttura delle pagine 5etools. La compatibilità con versioni future richiede test. Non importa JSON arbitrario nelle note e non converte libri in Markdown.
+
+## Sviluppo e verifica
+
+Usa Node 24, npm e Python 3. Esegui `npm ci`, `npm run renderer` e `npm run package`. L'ultimo comando compila, esegue i test e genera uno ZIP riproducibile. Un archivio già esistente con contenuto diverso viene preservato. Per la sola build usa `npm run build`.
+
+Il download di sviluppo usa il commit e gli hash SHA-256 in `renderer/lock.json`. Per una build offline puoi impostare `RENDERER_DIR` su una copia locale con JS, CSS e LICENSE.md alla radice e i font in fonts/. L'adattatore locale è in `renderer/bridge.js`. Per aggiornare il renderer confronta il registro, aggiorna commit, hash, adattatore e test insieme. Il bundle include le licenze del renderer e delle dipendenze di produzione. Non include libri, indici o immagini di gioco.
+
+Il test di integrazione `test/obsidian-smoke.cjs` va aggiunto in coda a una **copia di prova** di main.js in un vault temporaneo con Web viewer attivo e istanza raggiungibile. Avvia quel profilo con `TOOLS5E_SMOKE=temporary-vault` e, facoltativamente, `TOOLS5E_SMOKE_LOG` impostato a un percorso di log. Crea una nuova nota e verifica navigazione, pulsanti, scheda, font e registro. Non distribuire la copia strumentata.

@@ -1,0 +1,34 @@
+name: Release 1.0.0
+on:
+  push:
+    branches: [release/1.0.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'EgilhardAeron/obsidian-5etools-tag-link'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run renderer
+      - run: npm run package
+      - name: Check tested plugin files
+        run: |
+          sha256sum -c <<'HASHES'
+          ac99bc8e43b1319c6800970810d9065df652bb189048d47685939a7d3a831b02  main.js
+          a075c5038a719160393e8a37dc0bd04d469cafbbdc8ae9e187566979f306939e  styles.css
+          933eb7e55952e8c0c86cb90ebe16d8d2449570d2dc5c8a0d00b816ba6060ee93  manifest.json
+          HASHES
+      - name: Publish version 1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create 1.0.0 main.js manifest.json styles.css 5etools-tag-link-1.0.0.zip \
+            --target "$GITHUB_SHA" --title "5eTools Tag Link 1.0.0" \
+            --notes "Desktop release for Obsidian. Includes 5etools tags, embedded cards, interactive previews, shared dice history, Web viewer integration, search and validation. Extract the ZIP into the vault plugins directory. Keep data.json when upgrading. See the README on the release branch for settings and limitations."

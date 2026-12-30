@@ -1,8 +1,44 @@
-/*
+.tools5e a {
+  color: var(--link-color);
+  text-decoration: underline dotted;
+  text-underline-offset: .15em;
+  cursor: pointer;
+}
+.tools5e a:hover { color: var(--link-color-hover); text-decoration-style: solid; }
+.tools5e-dice { font-family: var(--font-monospace); background: var(--background-secondary); border-radius: .25em; padding: 0 .2em; }
+.tools5e-small-caps { font-variant: small-caps; }
+.tools5e-small { font-size: .85em; }
+.tools5e-large { font-size: 1.2em; }
+.tools5e-capitalize { text-transform: capitalize; }
+.tools5e-dnd-font { font-family: Georgia, serif; }
+.tools5e-muted { color: var(--text-muted); }
+.tools5e-strike-double, .tools5e-underline-double { text-decoration-style: double; }
+.tools5e-rd__highlight { background-color: var(--text-highlight-bg); }
+.tools5e-rd__comic { font-family: "Comic Sans MS", cursive; }
+.tools5e-rd__comic--h1 { font-size: 1.6em; }
+.tools5e-rd__comic--h2 { font-size: 1.4em; }
+.tools5e-rd__comic--h3 { font-size: 1.2em; }
+.tools5e-rd__comic--h4 { font-weight: bold; }
+.tools5e-rd__comic--note { font-style: italic; }
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.tools5e-reference:not(a) { text-decoration: underline dotted; cursor: help; }
+.tools5e-dice { cursor: pointer; color: var(--interactive-accent); }
+.tools5e-dice:hover { background: var(--background-modifier-hover); }
+iframe.tools5e-preview {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  z-index: var(--layer-popover, 400); border: none; background: transparent;
+  clip-path: inset(100%);
+}
 
-If your plugin does not need CSS, delete this file.
+iframe.tools5e-embed {
+  display: block; width: 100%; max-width: 600px; margin: .7em auto;
+  border: none; padding: 0; background: transparent;
+}
 
-*/
+.tools5e-dice-bar {display:flex;gap:4px;padding:4px;align-items:center;}
+.tools5e-dice-bar button:first-child {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+
+.tools5e-warning {text-decoration:underline wavy var(--text-warning); text-underline-offset:4px;}
+.tools5e-icon,.tools5e sup {margin-inline:.2em;color:var(--text-muted);}
+.tools5e-font {font-family:Tools5eConvergence, sans-serif;}
+.tools5e .tools5e-rd__comic {font-family:Tools5eBlambot, cursive;}

@@ -1,9 +1,9 @@
 {
-	"id": "5etools-tag-link",
-	"name": "5eTools Tag Link",
-	"version": "0.0.1",
-	"minAppVersion": "0.16.0",
-	"description": "Util to render 5e.tools tags in Markdown.",
-	"author": "egilhard.aeron",
-	"isDesktopOnly": false
+  "id": "5etools-tag-link",
+  "name": "5eTools Tag Link",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.3",
+  "description": "Render 5etools tags in notes and open references in Web viewer.",
+  "author": "egilhard.aeron",
+  "isDesktopOnly": true
 }
